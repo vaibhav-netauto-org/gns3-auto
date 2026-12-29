@@ -1,0 +1,58 @@
+---
+- name: Configure Loopback0 and OSPF on IOSXR-1
+  hosts: iosxr_routers
+  gather_facts: false
+  tasks:
+    - name: Configure Loopback0 interface
+      cisco.iosxr.iosxr_config:
+        parents: interface Loopback0
+        lines:
+          - description OSPF-ROUTER-ID
+          - ipv4 address 1.1.1.1 255.255.255.255
+
+    - name: Configure OSPF Area 0
+      cisco.iosxr.iosxr_config:
+        lines:
+          - router ospf 1
+          -  router-id 1.1.1.1
+          -  area 0
+          -   interface Loopback0
+          -    passive enable
+          -   interface GigabitEthernet0/0/0/0
+          -   interface GigabitEthernet0/0/0/1
+
+- name: Configure Loopback0 and OSPF on CSR1000V-1
+  hosts: ios_routers
+  gather_facts: false
+  tasks:
+    - name: Configure Loopback0 interface
+      cisco.ios.ios_config:
+        parents: interface Loopback0
+        lines:
+          - description OSPF-ROUTER-ID
+          - ip address 3.3.3.3 255.255.255.255
+
+    - name: Configure OSPF Area 0
+      cisco.ios.ios_config:
+        parents: router ospf 1
+        lines:
+          - router-id 3.3.3.3
+          - passive-interface Loopback0
+          - network 3.3.3.3 0.0.0.0 area 0
+          - network 10.13.0.0 0.0.0.3 area 0
+          - network 10.23.0.0 0.0.0.3 area 0
+        save_when: modified
+
+- name: Configure Loopback0 and OSPF on JunOS-1
+  hosts: junos
+  gather_facts: false
+  tasks:
+    - name: Configure lo0 and OSPF Area 0
+      juniper.device.junos_config:
+        lines:
+          - set interfaces lo0 unit 0 description OSPF-ROUTER-ID
+          - set interfaces lo0 unit 0 family inet address 2.2.2.2/32
+          - set routing-options router-id 2.2.2.2
+          - set protocols ospf area 0.0.0.0 interface lo0.0 passive
+          - set protocols ospf area 0.0.0.0 interface ge-0/0/0.0
+          - set protocols ospf area 0.0.0.0 interface ge-0/0/1.0

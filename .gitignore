@@ -1,0 +1,6 @@
+.venv/
+_pycache_/
+*.swp
+*.save
+*.retry
+backups/

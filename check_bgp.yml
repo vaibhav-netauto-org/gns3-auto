@@ -1,0 +1,15 @@
+---
+- name: Verify BGP Summary on Cisco Routers
+  hosts: cisco_routers
+  gather_facts: false
+
+  tasks:
+    - name: Run show ip bgp summary
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp summary
+      register: bgp_out
+
+    - name: Print BGP summary
+      ansible.builtin.debug:
+        var: bgp_out.stdout_lines[0]

@@ -1,0 +1,40 @@
+---
+- name: Verify Lab 2 Cisco IOS XR
+  hosts: iosxr_routers
+  gather_facts: false
+  tasks:
+    - name: Show IOS XR version
+      cisco.iosxr.iosxr_command:
+        commands:
+          - show version | include Version
+      register: iosxr_out
+
+    - name: Display IOS XR output
+      debug:
+        var: iosxr_out.stdout_lines
+
+- name: Verify Lab 2 Cisco CSR1000v
+  hosts: ios_routers
+  gather_facts: false
+  tasks:
+    - name: Show IOS XE version
+      cisco.ios.ios_command:
+        commands:
+          - show version | include Cisco IOS
+      register: ios_out
+
+    - name: Display IOS XE output
+      debug:
+        var: ios_out.stdout_lines
+
+- name: Verify Lab 2 Juniper JunOS
+  hosts: junos
+  gather_facts: false
+  tasks:
+    - name: Gather JunOS facts over NETCONF
+      junipernetworks.junos.junos_facts:
+      register: junos_out
+
+    - name: Display JunOS version
+      debug:
+        msg: "{{ junos_out.ansible_facts.ansible_net_hostname }} - {{ junos_out.ansible_facts.ansible_net_version }}"

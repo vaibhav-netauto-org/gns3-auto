@@ -1,0 +1,42 @@
+---
+- name: Verify Lab 2 Cisco IOS XR
+  hosts: iosxr_routers
+  gather_facts: false
+  tasks:
+    - name: Show IOS XR version
+      cisco.iosxr.iosxr_command:
+        commands:
+        - ping vrf Full-Mesh-Site 10.0.5.2
+      register: iosxr_out
+
+    - name: Display IOS XR output
+      debug:
+        var: iosxr_out.stdout_lines
+
+- name: Verify Lab 2 Cisco CSR1000v
+  hosts: ios_routers
+  gather_facts: false
+  tasks:
+    - name: Show IOS XE version
+      cisco.ios.ios_command:
+        commands:
+          - show version | include Cisco IOS
+      register: ios_out
+
+    - name: Display IOS XE output
+      debug:
+        var: ios_out.stdout_lines
+
+- name: Verify Lab 2 Juniper JunOS
+  hosts: junos
+  gather_facts: false
+  tasks:
+    - name: Ping VRF on JunOS
+      junipernetworks.junos.junos_command:
+        commands:
+          - ping 10.0.5.2 routing-instance Full-Mesh-Site count 5
+      register: junos_out
+
+    - name: Display JunOS output
+      debug:
+        var: junos_out.stdout_lines

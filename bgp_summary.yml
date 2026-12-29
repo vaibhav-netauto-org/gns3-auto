@@ -1,0 +1,42 @@
+---
+- name: Pull BGP summary from Cisco IOS routers
+  hosts: ios_routers
+  gather_facts: false
+  tasks:
+    - name: Run show ip bgp summary
+      cisco.ios.ios_command:
+        commands:
+          - show ip bgp summary
+      register: ios_bgp
+
+    - name: Display BGP summary
+      ansible.builtin.debug:
+        msg: "{{ ios_bgp.stdout_lines[0] }}"
+
+- name: Pull BGP summary from Juniper Junos routers
+  hosts: junos
+  gather_facts: false
+  tasks:
+    - name: Run show bgp summary
+      junipernetworks.junos.junos_command:
+        commands:
+          - show bgp summary
+      register: junos_bgp
+
+    - name: Display BGP summary
+      ansible.builtin.debug:
+        msg: "{{ junos_bgp.stdout_lines[0] }}"
+
+- name: Pull BGP summary from Cisco IOS XR routers
+  hosts: iosxr_routers
+  gather_facts: false
+  tasks:
+    - name: Run show bgp summary
+      cisco.iosxr.iosxr_command:
+        commands:
+          - show bgp summary
+      register: xr_bgp
+
+    - name: Display BGP summary
+      ansible.builtin.debug:
+        msg: "{{ xr_bgp.stdout_lines[0] }}"

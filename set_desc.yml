@@ -1,0 +1,11 @@
+---
+- name: Set interface description on Junos
+  hosts: junos
+  gather_facts: false
+
+  tasks:
+    - name: Add description to ge-0/0/0
+      junipernetworks.junos.junos_config:
+        lines:
+          - set interfaces ge-0/0/0 description "Configured-by-Ansible"
+        comment: "Added interface description via Ansible"

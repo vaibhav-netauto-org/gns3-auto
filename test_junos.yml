@@ -1,0 +1,30 @@
+---
+- name: Verify vJunos-router connectivity and facts
+  hosts: junos
+  gather_facts: false
+
+  tasks:
+    - name: Gather Junos facts
+      junipernetworks.junos.junos_facts:
+        gather_subset:
+          - hardware
+          - interfaces
+      register: junos_info
+
+    - name: Display hostname, Junos version, and model
+      ansible.builtin.debug:
+        msg:
+          - "Hostname: {{ junos_info.ansible_facts.ansible_net_hostname }}"
+          - "Version: {{ junos_info.ansible_facts.ansible_net_version }}"
+          - "Model: {{ junos_info.ansible_facts.ansible_net_model }}"
+
+    - name: Check terse interface output
+      junipernetworks.junos.junos_command:
+        commands:
+          - show interfaces terse
+          - show bgp summary
+      register: intf_output
+
+    - name: Print interfaces
+      ansible.builtin.debug:
+        var: intf_output.stdout_lines[1]
